@@ -231,15 +231,30 @@ export default function App() {
         }
     };
 
-    // Check for Onboarding Tour (only if logged in)
+    // Check for Onboarding Tour and Track Visit
     useEffect(() => {
-        if (session) {
-            const tourCompleted = localStorage.getItem('ev_field_tour_completed');
-            if (!tourCompleted) {
-                setShowTour(true);
-            }
+        // Check for Onboarding Tour
+        const tourCompleted = localStorage.getItem('ev_field_tour_completed');
+        if (!tourCompleted) {
+            setShowTour(true);
         }
-    }, [session]);
+
+        // --- TRACK VISIT ---
+        const trackVisit = async () => {
+            try {
+                await supabase.from('site_visits').insert({
+                    page_path: window.location.pathname,
+                    user_agent: navigator.userAgent,
+                    user_id: session?.user?.id || null // Log user ID if logged in
+                });
+            } catch (err) {
+                // Silently fail for analytics
+                console.warn('Analytics failed', err);
+            }
+        };
+        trackVisit();
+
+    }, [session]); // Re-run if session changes (to capture user_id)
 
     const handleTourComplete = () => {
         setShowTour(false);
