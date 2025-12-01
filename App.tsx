@@ -127,7 +127,13 @@ const MainMenu = ({ onNavigate }: { onNavigate: (view: ViewState) => void }) => 
     </div>
 );
 
+import LoginPage from './components/LoginPage';
+import { Session } from '@supabase/supabase-js';
+
+// ... (imports remain the same)
+
 export default function App() {
+    const [session, setSession] = useState<Session | null>(null);
     const [currentView, setCurrentView] = useState<ViewState>('MAIN_MENU');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [focusedMapEntity, setFocusedMapEntity] = useState<string | null>(null);
@@ -145,81 +151,122 @@ export default function App() {
     const [isAddCompetitorOpen, setIsAddCompetitorOpen] = useState(false);
     const [isAddProspectOpen, setIsAddProspectOpen] = useState(false);
 
-    // Fetch Data from Supabase
+    // Auth & Data Fetching
     useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                // 1. Fetch Agents
-                const { data: agentsData, error: agentsError } = await supabase
-                    .from('agents')
-                    .select('*');
+        // 1. Check active session
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setSession(session);
+            if (session) fetchData();
+            else setIsLoading(false); // Stop loading if no session
+        });
 
-                if (!agentsError && agentsData) {
-                    // Transform snake_case DB fields to camelCase TS interfaces
-                    const transformedAgents: Agent[] = agentsData.map((a: any) => ({
-                        id: a.id,
-                        name: a.name,
-                        avatar: a.avatar,
-                        role: a.role as UserRole,
-                        status: a.status as ShiftStatus,
-                        currentLocation: a.current_location,
-                        lastActive: a.last_active,
-                        dailyStats: a.daily_stats
-                    }));
-                    setAgents(transformedAgents);
-                }
+        // 2. Listen for auth changes
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSession(session);
+            if (session) fetchData();
+        });
 
-                // 2. Fetch Competitors
-                const { data: compData, error: compError } = await supabase
-                    .from('competitors')
-                    .select('*');
-
-                if (!compError && compData) {
-                    setCompetitors(compData as CompetitorSite[]);
-                }
-
-                // 3. Fetch Leads
-                const { data: leadsData, error: leadsError } = await supabase
-                    .from('leads')
-                    .select('*');
-
-                if (!leadsError && leadsData) {
-                    // Transform fields
-                    const transformedLeads: LeadSite[] = leadsData.map((l: any) => ({
-                        id: l.id,
-                        name: l.name,
-                        status: l.status,
-                        location: l.location,
-                        address: l.address,
-                        contactName: l.contact_name,
-                        siteType: l.site_type,
-                        parkingSpots: l.parking_spots,
-                        interestLevel: l.interest_level
-                    }));
-                    setLeads(transformedLeads);
-                }
-
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchData();
-
-        // Check for Onboarding Tour
-        const tourCompleted = localStorage.getItem('ev_field_tour_completed');
-        if (!tourCompleted) {
-            setShowTour(true);
-        }
+        return () => subscription.unsubscribe();
     }, []);
+
+    const fetchData = async () => {
+        setIsLoading(true);
+        try {
+            // 1. Fetch Agents
+            const { data: agentsData, error: agentsError } = await supabase
+                .from('agents')
+                .select('*');
+
+            if (!agentsError && agentsData) {
+                // Transform snake_case DB fields to camelCase TS interfaces
+                const transformedAgents: Agent[] = agentsData.map((a: any) => ({
+                    id: a.id,
+                    name: a.name,
+                    avatar: a.avatar,
+                    role: a.role as UserRole,
+                    status: a.status as ShiftStatus,
+                    currentLocation: a.current_location,
+                    lastActive: a.last_active,
+                    dailyStats: a.daily_stats
+                }));
+                setAgents(transformedAgents);
+            }
+
+            // 2. Fetch Competitors
+            const { data: compData, error: compError } = await supabase
+                .from('competitors')
+                .select('*');
+
+            if (!compError && compData) {
+                setCompetitors(compData as CompetitorSite[]);
+            }
+
+            // 3. Fetch Leads
+            const { data: leadsData, error: leadsError } = await supabase
+                .from('leads')
+                .select('*');
+
+            if (!leadsError && leadsData) {
+                // Transform fields
+                const transformedLeads: LeadSite[] = leadsData.map((l: any) => ({
+                    id: l.id,
+                    name: l.name,
+                    status: l.status,
+                    location: l.location,
+                    address: l.address,
+                    contactName: l.contact_name,
+                    siteType: l.site_type,
+                    parkingSpots: l.parking_spots,
+                    interestLevel: l.interest_level
+                }));
+                setLeads(transformedLeads);
+            }
+
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Check for Onboarding Tour (only if logged in)
+    useEffect(() => {
+        if (session) {
+            const tourCompleted = localStorage.getItem('ev_field_tour_completed');
+            if (!tourCompleted) {
+                setShowTour(true);
+            }
+        }
+    }, [session]);
 
     const handleTourComplete = () => {
         setShowTour(false);
         localStorage.setItem('ev_field_tour_completed', 'true');
     };
+
+    // Handle Logout
+    const handleLogout = async () => {
+        await supabase.auth.signOut();
+        setSession(null);
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex h-screen w-full items-center justify-center bg-[#0F1419] text-cyan-400">
+                <div className="flex flex-col items-center gap-4">
+                    <Loader2 size={48} className="animate-spin" />
+                    <p className="text-sm font-bold tracking-widest uppercase">Initializing System...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // RENDER LOGIN PAGE IF NO SESSION
+    if (!session) {
+        return <LoginPage onLoginSuccess={() => { }} />;
+    }
 
     // 1. Sidebar Menu Items (Vertical)
     const sidebarItems: MenuItem[] = [
@@ -328,13 +375,13 @@ export default function App() {
                 </div>
 
                 <div className="p-4 border-t border-slate-800/50 bg-slate-900/30">
-                    <div className="flex items-center gap-3 group cursor-pointer">
+                    <div onClick={handleLogout} className="flex items-center gap-3 group cursor-pointer">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-slate-700 to-slate-600 border border-white/10 shadow-md overflow-hidden relative">
-                            <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Admin" className="opacity-90 group-hover:opacity-100 transition-opacity" />
+                            <img src={session?.user?.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${session?.user?.email || 'User'}&background=0D8ABC&color=fff`} alt="User" className="opacity-90 group-hover:opacity-100 transition-opacity" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors">Admin User</p>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">HQ Manager</p>
+                            <p className="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors truncate max-w-[120px]">{session?.user?.email?.split('@')[0] || 'User'}</p>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">{session?.user?.user_metadata?.role || 'Staff'}</p>
                         </div>
                         <LogOut size={16} className="text-slate-500 group-hover:text-red-400 transition-colors" />
                     </div>
