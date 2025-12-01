@@ -43,6 +43,17 @@ export interface CompetitorSite {
   location: { x: number; y: number; lat?: number; lng?: number };
   notes: string;
   photos: string[];
+  // New Fields
+  stallCount?: number;
+  accessType?: 'Public' | 'Private' | 'Restricted';
+  parkingFee?: string;
+  amenities?: string[];
+  // Intelligence Fields
+  operationalStatus?: 'Operational' | 'Partially Down' | 'Under Maintenance' | 'Coming Soon' | 'Abandoned';
+  utilization?: 'Empty' | 'Moderate' | 'Full';
+  paymentMethods?: string[];
+  cleanlinessRating?: number;
+  tags?: string[];
 }
 
 export interface LeadSite {
@@ -54,10 +65,23 @@ export interface LeadSite {
   // Enhanced Fields for Sales Tracking
   contactName?: string;
   contactPhone?: string;
+  contactEmail?: string;
   siteType?: string;
   parkingSpots?: number;
   interestLevel?: 'Low' | 'Medium' | 'High';
   nextFollowUp?: string;
+  gridProximity?: 'Near' | 'Medium' | 'Far';
+  existingInfra?: boolean;
+  notes?: string;
+  photos?: string[];
+  // Closer Fields
+  businessModel?: 'CAPEX' | 'OPEX' | 'Revenue Share';
+  sanctionedLoad?: number; // kW
+  transformerDistance?: number; // meters
+  decisionMaker?: 'Owner' | 'Manager' | 'Staff';
+  competitorsActive?: boolean;
+  competitorNames?: string;
+  tags?: string[];
 }
 
 export interface LogEntry {

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { APIProvider, Map, AdvancedMarker, Pin, useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import { Agent, CompetitorSite, LeadSite, GroundingResult, AgentActivityLog } from '../types';
-import { MapPin, Navigation, Zap, User, BatteryCharging, CheckCircle, Layers, ChevronDown, ChevronUp, Search, ExternalLink, Loader2, X, Clock, Activity, Wifi } from 'lucide-react';
+import { MapPin, Navigation, Zap, User, BatteryCharging, CheckCircle, Layers, ChevronDown, ChevronUp, Search, ExternalLink, Loader2, X, Clock, Activity, Wifi, Plus } from 'lucide-react';
 
 // --- CONFIGURATION ---
 const API_KEY = process.env.GOOGLE_MAPS_API_KEY || ''; // Ensure this is set in your .env
@@ -40,6 +40,8 @@ interface SimulatedMapProps {
     focusedId?: string | null;
     onSearch?: (query: string) => Promise<{ text: string, grounding: GroundingResult[] }>;
     onClearFocus?: () => void;
+    onAddCompetitor?: () => void;
+    onAddProspect?: () => void;
 }
 
 // --- SEARCH COMPONENT ---
@@ -106,7 +108,9 @@ const SimulatedMap: React.FC<SimulatedMapProps> = ({
     leads,
     filters = { showAgents: true, showCompetitors: true, showProspects: true, showLiveSites: true },
     focusedId,
-    onClearFocus
+    onClearFocus,
+    onAddCompetitor,
+    onAddProspect
 }) => {
     const [isLegendOpen, setIsLegendOpen] = useState(true);
     const [searchResults, setSearchResults] = useState<google.maps.places.PlaceResult[]>([]);
@@ -407,6 +411,41 @@ const SimulatedMap: React.FC<SimulatedMapProps> = ({
                             </div>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* --- ACTION BUTTONS (PREMIUM GLASSMORPHISM) --- */}
+            {!activeAgent && (
+                <div className="absolute bottom-20 left-1/2 -translate-x-1/2 md:bottom-auto md:top-4 md:left-auto md:translate-x-0 md:right-[220px] z-30 flex gap-3 md:gap-4 w-max max-w-[90%] justify-center">
+                    <button
+                        onClick={onAddCompetitor}
+                        className="group relative px-4 py-2 md:px-5 md:py-2.5 rounded-2xl backdrop-blur-md bg-white/80 border border-white/50 shadow-[0_8px_32px_rgba(239,68,68,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(239,68,68,0.25)] active:translate-y-0 active:scale-95 overflow-hidden flex-1 md:flex-none"
+                    >
+                        <div className="absolute inset-0 bg-gradient-to-br from-red-50 to-red-100/50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div className="relative flex items-center gap-2 justify-center">
+                            <div className="p-1 md:p-1.5 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-lg shadow-red-500/30 group-hover:scale-110 transition-transform duration-300">
+                                <Plus size={14} strokeWidth={3} />
+                            </div>
+                            <span className="text-xs md:text-sm font-bold text-slate-700 group-hover:text-red-600 transition-colors tracking-tight whitespace-nowrap">
+                                Add Competitor
+                            </span>
+                        </div>
+                    </button>
+
+                    <button
+                        onClick={onAddProspect}
+                        className="group relative px-4 py-2 md:px-5 md:py-2.5 rounded-2xl backdrop-blur-md bg-white/80 border border-white/50 shadow-[0_8px_32px_rgba(16,185,129,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(16,185,129,0.25)] active:translate-y-0 active:scale-95 overflow-hidden flex-1 md:flex-none"
+                    >
+                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 to-emerald-100/50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div className="relative flex items-center gap-2 justify-center">
+                            <div className="p-1 md:p-1.5 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform duration-300">
+                                <Plus size={14} strokeWidth={3} />
+                            </div>
+                            <span className="text-xs md:text-sm font-bold text-slate-700 group-hover:text-emerald-600 transition-colors tracking-tight whitespace-nowrap">
+                                Add Prospect
+                            </span>
+                        </div>
+                    </button>
                 </div>
             )}
 

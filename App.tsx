@@ -11,6 +11,7 @@ import AnalysisDashboard from './components/AnalysisDashboard';
 import ShiftDashboard from './components/ShiftDashboard';
 import DataList from './components/DataList';
 import OnboardingTour from './components/OnboardingTour';
+import { AddCompetitorModal, AddProspectModal } from './components/AddEntityModals';
 import { Agent, CompetitorSite, LeadSite, UserRole, ShiftStatus } from './types';
 import { searchWithGoogleMaps } from './services/geminiService';
 import { supabase } from './services/supabaseClient';
@@ -140,6 +141,10 @@ export default function App() {
     // Tour State
     const [showTour, setShowTour] = useState(false);
 
+    // Modal State
+    const [isAddCompetitorOpen, setIsAddCompetitorOpen] = useState(false);
+    const [isAddProspectOpen, setIsAddProspectOpen] = useState(false);
+
     // Fetch Data from Supabase
     useEffect(() => {
         const fetchData = async () => {
@@ -229,6 +234,48 @@ export default function App() {
     const handleLocateOnMap = (id: string) => {
         setFocusedMapEntity(id);
         setCurrentView('OPERATIONS_MAP');
+    };
+
+    const handleSaveCompetitor = (newComp: Partial<CompetitorSite>) => {
+        const competitor: CompetitorSite = {
+            id: `temp_${Date.now()}`,
+            brand: newComp.brand || 'Unknown',
+            kW: newComp.kW || 0,
+            connectors: newComp.connectors || [],
+            price: newComp.price || 'Unknown',
+            location: { x: 50 + (Math.random() * 20 - 10), y: 50 + (Math.random() * 20 - 10) }, // Mock location near center
+            notes: newComp.notes || '',
+            photos: newComp.photos || [],
+            stallCount: newComp.stallCount,
+            accessType: newComp.accessType,
+            parkingFee: newComp.parkingFee,
+            amenities: newComp.amenities
+        };
+        setCompetitors(prev => [...prev, competitor]);
+        setIsAddCompetitorOpen(false);
+    };
+
+    const handleSaveProspect = (newLead: Partial<LeadSite>) => {
+        const lead: LeadSite = {
+            id: `temp_${Date.now()}`,
+            name: newLead.name || 'Unknown',
+            status: 'PENDING',
+            location: { x: 50 + (Math.random() * 20 - 10), y: 50 + (Math.random() * 20 - 10) }, // Mock location near center
+            address: newLead.address || '',
+            contactName: newLead.contactName,
+            contactPhone: newLead.contactPhone,
+            contactEmail: newLead.contactEmail,
+            siteType: newLead.siteType,
+            parkingSpots: newLead.parkingSpots,
+            interestLevel: newLead.interestLevel,
+            nextFollowUp: newLead.nextFollowUp,
+            gridProximity: newLead.gridProximity,
+            existingInfra: newLead.existingInfra,
+            notes: newLead.notes,
+            photos: newLead.photos
+        };
+        setLeads(prev => [...prev, lead]);
+        setIsAddProspectOpen(false);
     };
 
     if (isLoading) {
@@ -364,6 +411,8 @@ export default function App() {
                                 onSearch={searchWithGoogleMaps}
                                 focusedId={focusedMapEntity}
                                 onClearFocus={() => setFocusedMapEntity(null)}
+                                onAddCompetitor={() => setIsAddCompetitorOpen(true)}
+                                onAddProspect={() => setIsAddProspectOpen(true)}
                             />
                         </div>
                     )}
@@ -398,6 +447,18 @@ export default function App() {
                     )}
                 </div>
             </main>
+
+            {/* === MODALS === */}
+            <AddCompetitorModal
+                isOpen={isAddCompetitorOpen}
+                onClose={() => setIsAddCompetitorOpen(false)}
+                onSave={handleSaveCompetitor}
+            />
+            <AddProspectModal
+                isOpen={isAddProspectOpen}
+                onClose={() => setIsAddProspectOpen(false)}
+                onSave={handleSaveProspect}
+            />
         </div>
     );
 }
