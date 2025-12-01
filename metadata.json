@@ -1,0 +1,8 @@
+{
+  "name": "EV-Field 360",
+  "description": "A mobile-first field-operations platform for EV charging network operators to track sales agents, crowdsource competitor intelligence, and manage territories in real-time.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ]
+}

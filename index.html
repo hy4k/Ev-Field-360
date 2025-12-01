@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>EV-Field 360</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* GLOBAL FONTS */
+      :root {
+        --font-primary: 'Inter', sans-serif;
+        --font-heading: 'Outfit', sans-serif;
+      }
+      
+      body {
+        font-family: var(--font-primary);
+      }
+
+      h1, h2, h3, h4, h5, h6, button, .neon-button, .pattern-button, .premium-btn, .font-heading {
+        font-family: var(--font-heading) !important;
+      }
+
+      /* Custom scrollbar for dashboard */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      .map-pattern {
+        background-color: #e5e5f7;
+        opacity: 0.8;
+        background-image: radial-gradient(#444cf7 0.5px, #e5e5f7 0.5px);
+        background-size: 10px 10px;
+      }
+
+      /* NEON BUTTON STYLE (Sidebar) */
+      .neon-button {
+        --green: #09b7e2; /* Cyan Blue as requested */
+        font-size: 16px;
+        padding: 1.2em 1.5em;
+        letter-spacing: 0.06em;
+        position: relative;
+        font-family: inherit;
+        border-radius: 0.6em;
+        overflow: hidden;
+        transition: all 0.3s;
+        line-height: 1.4em;
+        border: 2px solid var(--green);
+        background: linear-gradient(to right, rgba(27, 253, 156, 0.1) 1%, transparent 40%,transparent 60% , rgba(27, 253, 156, 0.1) 100%);
+        color: var(--green);
+        box-shadow: inset 0 0 10px rgba(27, 253, 156, 0.4), 0 0 9px 3px rgba(27, 253, 156, 0.1);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        text-align: left;
+        margin-bottom: 1rem;
+        font-weight: 700;
+      }
+
+      .neon-button:hover, .neon-button.active {
+        color: #82ffc9;
+        box-shadow: inset 0 0 10px rgba(27, 253, 156, 0.6), 0 0 9px 3px rgba(27, 253, 156, 0.2);
+        background: linear-gradient(to right, rgba(27, 253, 156, 0.15) 1%, transparent 40%,transparent 60% , rgba(27, 253, 156, 0.15) 100%);
+      }
+
+      .neon-button::before {
+        content: "";
+        position: absolute;
+        left: -4em;
+        width: 4em;
+        height: 100%;
+        top: 0;
+        transition: transform .4s ease-in-out;
+        background: linear-gradient(to right, transparent 1%, rgba(27, 253, 156, 0.1) 40%,rgba(27, 253, 156, 0.1) 60% , transparent 100%);
+        pointer-events: none;
+      }
+
+      .neon-button:hover::before {
+        transform: translateX(24em);
+      }
+
+      /* PATTERN BUTTON STYLE (Dashboard Cards) */
+      .pattern-button {
+        --main-color: #09b7e2;
+        --main-bg-color: rgba(9, 183, 226, 0.2);
+        --pattern-color: rgba(9, 183, 226, 0.1);
+
+        filter: hue-rotate(0deg);
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.2rem;
+        background: radial-gradient(
+            circle,
+            var(--main-bg-color) 0%,
+            rgba(0, 0, 0, 0) 95%
+          ),
+          linear-gradient(var(--pattern-color) 1px, transparent 1px),
+          linear-gradient(to right, var(--pattern-color) 1px, transparent 1px);
+        background-size:
+          cover,
+          15px 15px,
+          15px 15px;
+        background-position:
+          center center,
+          center center,
+          center center;
+        border-image: radial-gradient(
+            circle,
+            var(--main-color) 0%,
+            rgba(0, 0, 0, 0) 100%
+          )
+          1;
+        border-width: 1px 0 1px 0;
+        color: var(--main-color);
+        padding: 2rem 1rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+        transition: background-size 0.2s ease-in-out;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .pattern-button:hover {
+        background-size:
+          cover,
+          10px 10px,
+          10px 10px;
+      }
+      .pattern-button:active {
+        filter: hue-rotate(250deg);
+      }
+      
+      @media (min-width: 768px) {
+        .pattern-button {
+             letter-spacing: 0.3rem;
+        }
+      }
+
+      /* GLIDER MENU STYLES */
+      .glider-container-wrapper {
+        --main-color: #f7e479;
+        --main-color-opacity: rgba(247, 228, 121, 0.1);
+        --total-items: 5;
+        
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        padding-left: 0;
+      }
+
+      /* Horizontal Mode Support */
+      .glider-container-wrapper.horizontal {
+        flex-direction: row;
+        width: 100%;
+        padding-left: 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .glider-item {
+        cursor: pointer;
+        padding: 1rem 1.5rem;
+        position: relative;
+        color: #64748b;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 10;
+        font-weight: 500;
+        letter-spacing: 0.025em;
+      }
+
+      /* Adjust item spacing for horizontal menu */
+      .glider-container-wrapper.horizontal .glider-item {
+        flex: 1;
+        justify-content: center;
+        padding: 1rem 0.5rem;
+        flex-direction: column; /* Stack icon and text for compactness if needed, or row */
+        gap: 8px;
+      }
+      @media (min-width: 1024px) {
+        .glider-container-wrapper.horizontal .glider-item {
+            flex-direction: row;
+        }
+      }
+
+      .glider-item:hover {
+        color: #94a3b8;
+      }
+
+      .glider-item.active {
+        color: var(--main-color);
+        text-shadow: 0 0 15px var(--main-color-opacity);
+      }
+
+      .glider-track {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.1) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Horizontal Track */
+      .glider-container-wrapper.horizontal .glider-track {
+        width: 100%;
+        height: 1px;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.1) 50%,
+          rgba(255, 255, 255, 0) 100%
+        );
+      }
+
+      .glider-thumb {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3px;
+        height: calc(100% / var(--total-items));
+        background: var(--main-color);
+        transition: transform 0.5s cubic-bezier(0.37, 1.95, 0.66, 0.56);
+        z-index: 20;
+      }
+
+      /* Horizontal Thumb */
+      .glider-container-wrapper.horizontal .glider-thumb {
+        width: calc(100% / var(--total-items));
+        height: 3px;
+        top: auto;
+        bottom: 0;
+        left: 0;
+      }
+
+      /* Vertical Thumb Glow */
+      .glider-thumb::before {
+        content: "";
+        position: absolute;
+        height: 60%;
+        width: 4px;
+        top: 50%;
+        left: -1px;
+        transform: translateY(-50%);
+        background: var(--main-color);
+        filter: blur(4px);
+        box-shadow: 0 0 10px var(--main-color), 0 0 20px var(--main-color);
+      }
+
+      /* Horizontal Thumb Glow */
+      .glider-container-wrapper.horizontal .glider-thumb::before {
+        height: 4px;
+        width: 60%;
+        top: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .glider-thumb::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 200px;
+        background: linear-gradient(
+          90deg,
+          var(--main-color-opacity) 0%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Horizontal Thumb Gradient Trail */
+      .glider-container-wrapper.horizontal .glider-thumb::after {
+         width: 100%;
+         height: 100px; /* Fade upwards */
+         top: auto;
+         bottom: 0;
+         background: linear-gradient(
+          0deg,
+          var(--main-color-opacity) 0%,
+          transparent 100%
+        );
+      }
+
+      /* Glassmorphism Classes */
+      .glass-panel {
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+      }
+      
+      .glass-panel-top {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      @keyframes pulseSlow {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+      }
+      .animate-pulse-slow {
+        animation: pulseSlow 3s infinite;
+      }
+      
+      @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-up {
+          animation: fadeInUp 0.3s ease-out forwards;
+      }
+
+      @keyframes fadeInDown {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in-down {
+          animation: fadeInDown 0.3s ease-out forwards;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "recharts": "https://aistudiocdn.com/recharts@^3.5.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.39.3"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
